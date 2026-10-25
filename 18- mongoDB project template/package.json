@@ -1,0 +1,16 @@
+{
+  "name": "movie-template",
+  "version": "1.0.0",
+  "description": "Template for movie app project (HTML pages only)",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch index.js"
+  },
+  "keywords": [],
+  "author": "eyad",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

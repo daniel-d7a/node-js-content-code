@@ -21,8 +21,8 @@ Type-safe flashcard application for students with JWT cookie authentication, col
 │   ├── collection.html        ← Single collection view (cards CRUD + image upload)
 │   └── test.html              ← Interactive flashcard study / test mode
 └── src/
-    ├── index.ts               ← Server entry point
-    ├── app.ts                 ← Express app setup (middleware, static files, routes, error handler)
+    ├── index.ts               ← Server entry point (HTTP server + Socket.IO)
+    ├── app.ts                 ← Express app setup (middleware, static files, routes, error handler) + Socket.IO server (live presence & study activity)
     ├── seed.ts                ← Demo user, collections, and flashcards
     ├── db/
     │   ├── index.ts           ← PostgreSQL pool & Drizzle instance
@@ -46,7 +46,7 @@ Type-safe flashcard application for students with JWT cookie authentication, col
     │   ├── collections.ts     ← Zod schemas for collections & params
     │   └── flashcards.ts      ← Zod schemas for flashcards & params
     ├── shared/
-    │   └── types.ts           ← Shared DTO & error response interfaces
+    │   └── types.ts           ← Shared DTO, error response, & Socket.IO event interfaces
     ├── types/
     │   └── express.d.ts       ← Express Request augmentation (req.user)
     └── client/                ← Frontend TypeScript sources
@@ -55,7 +55,7 @@ Type-safe flashcard application for students with JWT cookie authentication, col
 ## Packages
 
 ```bash
-npm install bcrypt cookie-parser drizzle-orm express jsonwebtoken multer pg zod
+npm install bcrypt cookie-parser drizzle-orm express jsonwebtoken multer pg socket.io zod
 npm install -D @types/bcrypt @types/cookie-parser @types/express @types/jsonwebtoken @types/multer @types/node @types/pg drizzle-kit typescript
 ```
 
@@ -634,3 +634,44 @@ Delete a flashcard from a collection and remove its uploaded front/back image fi
   "error": "Flashcard not found"
 }
 ```
+
+---
+
+## Real-Time Features (Socket.IO)
+
+Live student presence and test-completion activity notifications using **Socket.IO**
+
+### Server Setup (`src/index.ts` & `src/ws.ts`)
+
+- Wrap the Express `app` in Node's `http.createServer(app)` and attach `new Server<ClientToServerEvents, ServerToClientEvents>(httpServer)` from `socket.io`.
+- Shared event/payload types are defined in `src/shared/types.ts` (`StudyPresencePayload`, `StudyActivityPayload`, `StudyFinishPayload`, `ServerToClientEvents`, `ClientToServerEvents`).
+
+### Socket Events
+
+| Event | Direction | Trigger | Payload |
+|---|---|---|---|
+| `study:presence` | Server → All Clients | On client `connection` and `disconnect` | `{ "count": number }` |
+| `study:finish` | Client → Server | When a student completes a test session (`showSummary`) | `{ "accuracy": number, "collectionTitle": string }` |
+| `study:activity` | Server → Other Clients | When server receives a valid `study:finish` event | `{ "text": string }` |
+
+### Event Details
+
+#### `study:presence` (Server → All Clients)
+- Emits the current number of connected sockets (`io.sockets.sockets.size`) whenever a user connects or disconnects.
+- Frontend displays `"<count> online"` in the navbar (`#study-online`).
+
+#### `study:finish` (Client → Server)
+- Sent from `test.html` when the user reaches the test summary screen.
+- **Server Validation**:
+  - `accuracy` must be a finite `number` (clamped to `0`–`100` and rounded).
+  - `collectionTitle` must be a `string` (trimmed, max `80` chars, fallback `"a deck"`).
+  - Invalid payloads are ignored.
+
+#### `study:activity` (Server → Other Clients)
+- Broadcast via `socket.broadcast.emit` (so the sender does not receive their own toast) with:
+  ```json
+  {
+    "text": "A student finished Biology Chapter 1 (85% accuracy)"
+  }
+  ```
+- Frontend displays this in an upper-left toast (`#study-toast`) for 5 seconds across all authenticated pages (`index.html`, `collection.html`, `test.html`).

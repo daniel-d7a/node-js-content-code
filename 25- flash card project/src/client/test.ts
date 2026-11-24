@@ -2,6 +2,7 @@ import type { CollectionDto, FlashcardDto } from "../shared/types.js";
 import {
   ApiClientError,
   apiRequest,
+  emitStudyFinish,
   renderNavbar,
   requireCurrentUser,
   requireElement,
@@ -47,6 +48,8 @@ const backColBtn = requireElement<HTMLAnchorElement>("back-collection-btn");
 const progressBarEl = document.getElementById(
   "test-progress-bar",
 ) as HTMLProgressElement | null;
+
+let deckTitle = "a deck";
 
 let sourceCards: FlashcardDto[] = [];
 let deck: FlashcardDto[] = [];
@@ -125,6 +128,8 @@ function showSummary(): void {
     progressBarEl.max = Math.max(deck.length, 1);
     progressBarEl.value = deck.length;
   }
+
+  emitStudyFinish(accuracy, deckTitle);
 }
 
 function startSession(): void {
@@ -214,7 +219,8 @@ async function init(): Promise<void> {
       ),
     ]);
 
-    titleEl.textContent = `Test: ${colRes.collection.title}`;
+    deckTitle = colRes.collection.title;
+    titleEl.textContent = `Test: ${deckTitle}`;
     sourceCards = cardsRes.cards;
 
     if (sourceCards.length === 0) {

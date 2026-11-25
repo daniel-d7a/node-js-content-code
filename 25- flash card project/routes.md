@@ -50,13 +50,17 @@ Type-safe flashcard application for students with JWT cookie authentication, col
     ├── types/
     │   └── express.d.ts       ← Express Request augmentation (req.user)
     └── client/                ← Frontend TypeScript sources
+└── tests/                     ← Vitest integration tests
+    ├── helpers.ts             ← Test app, auth user factory, DB cleanup helpers
+    ├── auth.test.ts           ← Auth integration tests
+    └── collections.test.ts    ← Collections integration tests
 ```
 
 ## Packages
 
 ```bash
 npm install bcrypt cookie-parser drizzle-orm express jsonwebtoken multer pg socket.io zod
-npm install -D @types/bcrypt @types/cookie-parser @types/express @types/jsonwebtoken @types/multer @types/node @types/pg drizzle-kit typescript
+npm install -D @types/bcrypt @types/cookie-parser @types/express @types/jsonwebtoken @types/multer @types/node @types/pg drizzle-kit supertest @types/supertest typescript vitest
 ```
 
 ---
@@ -675,3 +679,51 @@ Live student presence and test-completion activity notifications using **Socket.
   }
   ```
 - Frontend displays this in an upper-left toast (`#study-toast`) for 5 seconds across all authenticated pages (`index.html`, `collection.html`, `test.html`).
+
+---
+
+## Integration Testing Specification (Vitest + Supertest)
+
+Write integration tests against the Express app (`createApp()`) and PostgreSQL database using **Vitest** and **Supertest**.
+
+### Setup & Configuration
+
+- **Packages**: `vitest`, `supertest`, `@types/supertest` (dev dependencies).
+- **`package.json` scripts**:
+  - `"test": "vitest run"`
+  - `"test:watch": "vitest"`
+- **`vitest.config.ts`**:
+  - Set `test.environment` to `"node"`.
+  - Set `test.fileParallelism` to `false` so test files share the database safely without race conditions.
+
+### Required Test Cases
+
+#### 1. Auth Login (`tests/auth.test.ts`)
+- **Valid credentials (`POST /api/auth/login`)**:
+  - Register a user, then log in with the same email and password.
+  - Expect `200 OK`, response `user` matches `id` and `email`, `passwordHash` is omitted, and `Set-Cookie` includes `flashcards_token`.
+- **Wrong password (`POST /api/auth/login`)**:
+  - Expect `401 Unauthorized` with `{ "error": "Invalid email or password" }` and no `Set-Cookie` header.
+- **Non-existent email (`POST /api/auth/login`)**:
+  - Expect `401 Unauthorized` with `{ "error": "Invalid email or password" }`.
+- **Invalid payload (`POST /api/auth/login`)**:
+  - Send malformed email / empty password; expect `422 Unprocessable Entity` with `{ "error": "Invalid request body" }`.
+
+#### 2. Collections Visibility (`tests/collections.test.ts`)
+- **User sees only their own collections (`GET /api/collections`)**:
+  - Create User A and User B, each creating their own collection.
+  - Expect `GET /api/collections` as User A to return `200 OK` containing only User A's collection (with `userId` matching User A and `cardCount: 0`), and `GET /api/collections` as User B to return only User B's collection.
+
+#### 3. Create Collection (`tests/collections.test.ts`)
+- **Unauthenticated user (`POST /api/collections`)**:
+  - Send request without auth cookie; expect `401 Unauthorized` with `{ "error": "Authentication required" }`.
+- **Authenticated user (`POST /api/collections`)**:
+  - Send `{ "title": "..." }` with auth cookie; expect `201 Created` with the created collection (`id`, `userId`, `title`, `cardCount: 0`).
+
+#### 4. Delete Collection & Ownership (`tests/collections.test.ts`)
+- **Cross-user deletion blocked (`DELETE /api/collections/:collectionId`)**:
+  - Owner creates a collection; another user attempts to `DELETE` it.
+  - Expect `404 Not Found` with `{ "error": "Collection not found" }`, and verify `GET /api/collections/:collectionId` as the owner still returns `200 OK`.
+- **Owner deletes collection (`DELETE /api/collections/:collectionId`)**:
+  - Owner sends `DELETE`; expect `200 OK` with `{ "ok": true }`.
+  - Verify the collection is actually removed: `GET /api/collections/:collectionId` returns `404 Not Found` and `GET /api/collections` no longer includes it.

@@ -24,6 +24,7 @@ declare const io:
   | ((opts?: {
       reconnectionAttempts?: number;
       timeout?: number;
+      closeOnBeforeunload: boolean;
     }) => StudySocketClient)
   | undefined;
 
@@ -72,7 +73,11 @@ function initStudySocket(badgeEl: HTMLSpanElement): void {
   if (typeof io !== "function" || studySocket) return;
 
   try {
-    const socket = io({ reconnectionAttempts: 3, timeout: 3000 });
+    const socket = io({
+      reconnectionAttempts: 3,
+      timeout: 3000,
+      closeOnBeforeunload: true,
+    });
     studySocket = socket;
 
     socket.on("study:presence", (payload) => {

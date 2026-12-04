@@ -1,0 +1,14 @@
+{
+  "name": "user-api",
+  "version": "1.0.0",
+  "description": "Public-facing API that calls data-api (with Redis caching ready to enable)",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "redis": "^4.7.0"
+  }
+}

@@ -3,5 +3,5 @@
 17- mongoDB project full
 22- flashcards project full code
 *.zip
-*/.env
-*/node_modules
+.env
+node_modules/

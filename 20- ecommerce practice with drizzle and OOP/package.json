@@ -4,7 +4,8 @@
   "description": "Simple e-commerce project with JWT auth",
   "main": "index.js",
   "scripts": {
-    "dev": "node --watch index.js",
+    "dev": "node --watch ./src/index.ts",
+    "build": "tsc",
     "seed": "node seed.js"
   },
   "keywords": [],

@@ -73,13 +73,6 @@ function validatedHandler(schema: z.ZodObject, handler: RequestHandler) {
 }
 
 cartRouter.post(
-  "/test",
-  ...validatedHandler(productWithQuantity, (req, res, next) => {
-    req.body.;
-  }),
-);
-
-cartRouter.post(
   "/",
   validateBody(productWithQuantity),
   async (req: Request<{}, {}, z.infer<typeof productWithQuantity>>, res) => {

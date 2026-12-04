@@ -1,0 +1,8 @@
+{
+  "name": "load-test",
+  "version": "1.0.0",
+  "description": "k6 load test for the Redis caching demo",
+  "scripts": {
+    "start": "k6 run k6-script.js"
+  }
+}

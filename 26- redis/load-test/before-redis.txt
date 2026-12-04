@@ -1,0 +1,112 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: k6-script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 30 max VUs, 2m30s max duration (incl. graceful stop):
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 12170  106.172995/s
+    checks_succeeded...: 3.89%  474 out of 12170
+    checks_failed......: 96.10% 11696 out of 12170
+
+    ✗ status is 200
+      ↳  3% — ✓ 237 / ✗ 5848
+    ✗ not rate limited (429)
+      ↳  3% — ✓ 237 / ✗ 5848
+
+    CUSTOM
+    cache_misses...................: 237    2.067625/s
+    rate_limited_429...............: 5848   51.018872/s
+    success_200_rate...............: 3.89%  237 out of 6085
+
+    HTTP
+    http_req_duration..............: avg=44.19ms  min=82.64µs med=1.9ms    max=2.81s p(90)=3.14ms   p(95)=4.25ms  
+      { expected_response:true }...: avg=1.08s    min=82.64µs med=887.11ms max=2.81s p(90)=1.96s    p(95)=2.22s   
+    http_req_failed................: 96.10% 5848 out of 6085
+    http_reqs......................: 6085   53.086498/s
+
+    EXECUTION
+    iteration_duration.............: avg=251.95ms min=201.2ms med=202.8ms  max=3.01s p(90)=204.17ms p(95)=205.33ms
+    iterations.....................: 6085   53.086498/s
+    vus............................: 29     min=1            max=29
+    vus_max........................: 30     min=30           max=30
+
+    NETWORK
+    data_received..................: 2.4 MB 21 kB/s
+    data_sent......................: 483 kB 4.2 kB/s
+
+
+
+
+running (1m54.6s), 00/30 VUs, 6085 complete and 0 interrupted iterations
+default ✓ [======================================] 00/30 VUs  2m0s
+
+
+----------------------------------
+
+
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: k6-script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 30 max VUs, 2m30s max duration (incl. graceful stop):
+              * default: Up to 30 looping VUs for 2m0s over 3 stages (gracefulRampDown: 30s, gracefulStop: 30s)
+
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 14110  123.522622/s
+    checks_succeeded...: 95.94% 13538 out of 14110
+    checks_failed......: 4.05%  572 out of 14110
+
+    ✗ status is 200
+      ↳  95% — ✓ 6769 / ✗ 286
+    ✗ not rate limited (429)
+      ↳  95% — ✓ 6769 / ✗ 286
+
+    CUSTOM
+    cache_hits.....................: 6684   58.51348/s
+    cache_misses...................: 85     0.744112/s
+    rate_limited_429...............: 286    2.503719/s
+    success_200_rate...............: 95.94% 6769 out of 7055
+
+    HTTP
+    http_req_duration..............: avg=11.83ms  min=90µs     med=1.52ms   max=1.84s p(90)=2.33ms   p(95)=2.8ms   
+      { expected_response:true }...: avg=12.21ms  min=90µs     med=1.5ms    max=1.84s p(90)=2.14ms   p(95)=2.51ms  
+    http_req_failed................: 4.05%  286 out of 7055
+    http_reqs......................: 7055   61.761311/s
+
+    EXECUTION
+    iteration_duration.............: avg=217.22ms min=200.96ms med=202.43ms max=2.4s  p(90)=203.37ms p(95)=203.86ms
+    iterations.....................: 7055   61.761311/s
+    vus............................: 29     min=1            max=29
+    vus_max........................: 30     min=30           max=30
+
+    NETWORK
+    data_received..................: 3.3 MB 29 kB/s
+    data_sent......................: 560 kB 4.9 kB/s
+
+
+
+
+running (1m54.2s), 00/30 VUs, 7055 complete and 0 interrupted iterations
+default ✓ [======================================] 00/30 VUs  2m0s
